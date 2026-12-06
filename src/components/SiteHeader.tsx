@@ -1,0 +1,56 @@
+import Link from "next/link";
+import { Logo } from "./Logo";
+import { Key, LifeBuoy, Mic, ShieldCheck } from "./icons";
+
+export type Route = "/" | "/call" | "/family" | "/help";
+
+const NAV: { href: Route; label: string; testid: string; Icon: typeof Mic }[] = [
+  { href: "/", label: "Simple mode", testid: "nav-simple", Icon: ShieldCheck },
+  { href: "/call", label: "Call coach", testid: "nav-call", Icon: Mic },
+  { href: "/family", label: "Family code", testid: "nav-family", Icon: Key },
+  { href: "/help", label: "Lost money?", testid: "nav-help", Icon: LifeBuoy },
+];
+
+/** Shared header: logo plus big links to the four pages. One row on mobile, inline on desktop. */
+export function SiteHeader({ current }: { current: Route }) {
+  return (
+    <header className="mx-auto w-full max-w-5xl px-4 pb-5 pt-3 sm:px-8">
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-xl focus:bg-lime-400 focus:px-5 focus:py-3 focus:text-lg focus:font-bold focus:text-neutral-950 focus:shadow-lg"
+      >
+        Skip to main content
+      </a>
+      <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
+        <Logo />
+        <nav aria-label="Main">
+          <ul className="grid grid-cols-4 gap-1.5 rounded-[22px] border border-line bg-ink-1/70 p-1.5 shadow-[0_10px_30px_-20px_black] backdrop-blur md:flex">
+            {NAV.map(({ href, label, testid, Icon }) => {
+              const active = href === current;
+              const help = href === "/help";
+              return (
+                <li key={href}>
+                  <Link
+                    href={href}
+                    aria-current={active ? "page" : undefined}
+                    data-testid={href === "/" && !active ? "back-to-simple" : testid}
+                    className={`flex min-h-16 flex-col items-center justify-center gap-1 rounded-2xl px-1.5 text-center text-[13px] font-semibold leading-tight transition min-[400px]:text-[14px] md:flex-row md:gap-2 md:px-4 md:text-[16px] ${
+                      active
+                        ? "bg-lime-400 text-neutral-950 shadow-[inset_0_0_0_1px_rgb(198_255_0/0.6)]"
+                        : help
+                          ? "text-lime-300 hover:bg-lime-400/10"
+                          : "text-neutral-300 hover:bg-white/5 hover:text-white"
+                    }`}
+                  >
+                    <Icon size={20} className={active ? "text-neutral-950" : help ? "text-lime-400" : "text-neutral-400"} />
+                    {label}
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
+        </nav>
+      </div>
+    </header>
+  );
+}
